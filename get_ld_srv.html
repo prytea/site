@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ld-capture</title></head>
+<body>
+<pre id="out">loading...</pre>
+<script src="https://c.adsco.re/"></script>
+<script>
+(function(){
+  if (location.search.indexOf("ld=") !== -1) {
+    document.getElementById("out").textContent = "CAPTURED:\n" + location.search.slice(4);
+    document.title = "GOT";
+    return;
+  }
+  var APIV5 = "QoItBgAAAAAAp51ogGbFV6VfBCdqZxTV4iJErNk";
+  var out = document.getElementById("out");
+  function captured(sig){
+    if(!sig){ out.textContent = "NO SIG (callback null)"; document.title="LDERR"; return; }
+    out.textContent = "SIG:\n" + sig;
+    document.title = "SIG:" + sig.slice(0,30);
+    try { window.location.href = location.origin + location.pathname + "?ld=" + encodeURIComponent(sig); }
+    catch(e){ out.textContent += "\nredirect failed: " + e.message; }
+  }
+  function start(tries){
+    if (typeof AdscoreInit !== "function") {
+      if (tries > 0) { setTimeout(function(){ start(tries-1); }, 500); return; }
+      out.textContent = "c.adsco.re gagal load (no internet?)"; document.title="NOSCRIPT"; return;
+    }
+    try {
+      AdscoreInit(APIV5, {
+        callback: function(r){ captured(r && r.signature ? r.signature : null); },
+        timeout: 60000, nocookies: 1, ipv6_priority: 1
+      });
+    } catch(e){ out.textContent = "AdscoringInit error: " + e.message; document.title="ERR"; }
+  }
+  start(20);
+  setTimeout(function(){ if (document.title.indexOf("SIG")!==0 && document.title!=="GOT"){ out.textContent += "\nTIMEOUT"; document.title="TIMEOUT"; } }, 70000);
+})();
+</script>
+</body></html>
